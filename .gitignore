@@ -1,0 +1,19 @@
+# Build outputs
+bin/
+obj/
+out/
+
+# macOS
+.DS_Store
+
+# SQLite DB
+app.db
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+
+# Others
+dotnet-install.sh
