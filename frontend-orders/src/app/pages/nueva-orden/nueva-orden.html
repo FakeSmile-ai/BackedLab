@@ -1,0 +1,58 @@
+<div class="container mt-4">
+  <h2>Nueva Orden</h2>
+
+  <!-- Persona -->
+  <div class="mb-3">
+    <label class="form-label">Seleccionar Persona</label>
+    <select [(ngModel)]="selectedPersonId" class="form-select">
+      <option [ngValue]="null" disabled>Seleccione...</option>
+      <option *ngFor="let p of persons" [ngValue]="p.id">{{ p.fullName }}</option>
+    </select>
+  </div>
+
+  <!-- Items -->
+  <div class="mb-3">
+    <label class="form-label">Agregar Detalles</label>
+    <div *ngFor="let it of items" class="d-flex align-items-center gap-2 mb-2">
+      <div class="flex-grow-1">{{ it.name }} — {{ it.price | number:'1.2-2' }}</div>
+      <!-- Usamos una referencia al elemento input (#qty) para leer valueAsNumber -->
+      <input type="number" #qty min="1" value="1" class="form-control w-auto">
+      <button class="btn btn-sm btn-primary" (click)="addDetail(it.id, qty.valueAsNumber)">Agregar</button>
+    </div>
+  </div>
+
+  <!-- Carrito / Detalles agregados -->
+  <div *ngIf="details.length > 0" class="mb-3">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th class="text-end">Precio</th>
+          <th class="text-end">Cant</th>
+          <th class="text-end">Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let d of details; let i = index">
+          <td>{{ getItem(d.itemId)?.name }}</td>
+          <td class="text-end">{{ getItem(d.itemId)?.price | number:'1.2-2' }}</td>
+          <td class="text-end">{{ d.quantity }}</td>
+          <td class="text-end">{{ lineTotal(d) | number:'1.2-2' }}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-danger" (click)="removeDetail(i)">✖</button>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="3" class="text-end">TOTAL</th>
+          <th class="text-end">{{ total | number:'1.2-2' }}</th>
+          <th></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <button class="btn btn-success" (click)="save()">Guardar Orden</button>
+</div>
