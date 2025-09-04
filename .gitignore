@@ -17,3 +17,11 @@ app.db
 
 # Others
 dotnet-install.sh
+bin/
+obj/
+app.db
+*.db*
+.vscode/
+*.user
+*.swp
+

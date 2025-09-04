@@ -1,61 +1,40 @@
-using MessageApi.Data;
-using MessageApi.Models;
+using HelloApi.Data;
+using HelloApi.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace MessageApi.Repositories;
+namespace HelloApi.Repositories;
 
-public class MessageRepository : IMessageRepository
+public class MessageRepository(AppDbContext db) : IMessageRepository
 {
-    private readonly AppDbContext _context;
+    public Task<List<Message>> GetAllAsync() =>
+        db.Messages.AsNoTracking().OrderByDescending(x => x.Id).ToListAsync();
 
-    public MessageRepository(AppDbContext context)
+    public Task<Message?> GetByIdAsync(int id) =>
+        db.Messages.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+
+    public async Task<Message> AddAsync(Message m)
     {
-        _context = context;
+        db.Messages.Add(m);
+        await db.SaveChangesAsync();
+        return m;
     }
 
-    public async Task<Message> AddMessageAsync(string message)
+    public async Task<Message?> UpdateAsync(int id, string text)
     {
-        var entity = new Message
-        {
-            MessageText = message,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = null
-        };
-
-        _context.Messages.Add(entity);
-        await _context.SaveChangesAsync();
-        return entity;
+        var m = await db.Messages.FirstOrDefaultAsync(x => x.Id == id);
+        if (m is null) return null;
+        m.MessageText = text;
+        m.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return m;
     }
 
-    public async Task<IEnumerable<Message>> GetAllMessagesAsync()
+    public async Task<bool> DeleteAsync(int id)
     {
-        return await _context.Messages.OrderBy(m => m.Id).ToListAsync();
-    }
-
-    public async Task<Message?> GetMessageByIdAsync(int id)
-    {
-        return await _context.Messages.FindAsync(id);
-    }
-
-    public async Task<Message?> UpdateMessageAsync(Message message)
-    {
-        var existing = await _context.Messages.FindAsync(message.Id);
-        if (existing == null) return null;
-
-        existing.MessageText = message.MessageText;
-        existing.UpdatedAt = DateTime.UtcNow;
-
-        await _context.SaveChangesAsync();
-        return existing;
-    }
-
-    public async Task<bool> DeleteMessageAsync(int id)
-    {
-        var entity = await _context.Messages.FindAsync(id);
-        if (entity == null) return false;
-
-        _context.Messages.Remove(entity);
-        await _context.SaveChangesAsync();
+        var m = await db.Messages.FirstOrDefaultAsync(x => x.Id == id);
+        if (m is null) return false;
+        db.Messages.Remove(m);
+        await db.SaveChangesAsync();
         return true;
     }
 }

@@ -1,12 +1,12 @@
-using MessageApi.Models;
+using HelloApi.Models;
 
-namespace MessageApi.Repositories;
+namespace HelloApi.Repositories;
 
 public interface IMessageRepository
 {
-    Task<Message> AddMessageAsync(string message);
-    Task<IEnumerable<Message>> GetAllMessagesAsync();
-    Task<Message?> GetMessageByIdAsync(int id);
-    Task<Message?> UpdateMessageAsync(Message message);
-    Task<bool> DeleteMessageAsync(int id);
+    Task<List<Message>> GetAllAsync();
+    Task<Message?> GetByIdAsync(int id);
+    Task<Message> AddAsync(Message m);
+    Task<Message?> UpdateAsync(int id, string text);
+    Task<bool> DeleteAsync(int id);
 }

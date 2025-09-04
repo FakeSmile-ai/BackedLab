@@ -1,12 +1,12 @@
-using MessageApi.Models.DTOs;
+using HelloApi.Models;
 
-namespace MessageApi.Services;
+namespace HelloApi.Services;
 
 public interface IMessageService
 {
-    Task<MessageReadDto> CreateMessageAsync(string message);
-    Task<IEnumerable<MessageReadDto>> GetAllMessagesAsync();
-    Task<MessageReadDto?> GetMessageByIdAsync(int id);
-    Task<MessageReadDto?> UpdateMessageAsync(int id, string message);
-    Task<bool> DeleteMessageAsync(int id);
+    Task<List<Message>> GetAllAsync();
+    Task<Message?> GetAsync(int id);
+    Task<Message> CreateAsync(string text);
+    Task<Message?> UpdateAsync(int id, string text);
+    Task<bool> DeleteAsync(int id);
 }
